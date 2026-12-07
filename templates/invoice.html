@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>{{ invoice.invoice_number }} — Grand Hotel</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 40px 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f0ebe2;
+      color: #1f2933;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .invoice {
+      max-width: 780px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 16px;
+      padding: 48px;
+      box-shadow: 0 12px 40px rgba(31, 41, 51, 0.12);
+      position: relative;
+    }
+
+    /* Header */
+    .inv-header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      padding-bottom: 28px; border-bottom: 2px solid #0d5c63; margin-bottom: 28px;
+    }
+    .brand { display: flex; gap: 16px; align-items: center; }
+    .logo {
+      width: 56px; height: 56px;
+      background: linear-gradient(135deg, #0d5c63 0%, #118891 100%);
+      border-radius: 14px;
+      display: grid; place-items: center; font-size: 28px; color: #fff;
+    }
+    .brand h1 { margin: 0 0 4px; font-size: 20px; color: #0d5c63; }
+    .brand p { margin: 0; font-size: 12px; color: #7a6f5f; }
+
+    .inv-meta { text-align: right; }
+    .inv-number {
+      font-size: 22px; font-weight: 700; color: #0d5c63;
+      letter-spacing: 0.02em;
+    }
+    .inv-date { font-size: 12px; color: #7a6f5f; margin-top: 4px; }
+    .inv-status {
+      display: inline-block; margin-top: 8px;
+      padding: 3px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600; text-transform: capitalize;
+    }
+    .inv-status.cancelled { background: #fbeceb; color: #c94f4a; }
+    .inv-status.checked_out { background: #e7f6ee; color: #3b9b6f; }
+    .inv-status.checked_in { background: #e6f2f3; color: #0d5c63; }
+    .inv-status.pending,
+    .inv-status.confirmed { background: #fdf4e3; color: #c98b28; }
+
+    /* Parties */
+    .parties {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 32px;
+      margin-bottom: 28px;
+    }
+    .parties h2 {
+      font-size: 11px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: #7a6f5f; margin: 0 0 8px;
+    }
+    .parties p { margin: 0 0 4px; }
+
+    /* Line items */
+    .line-items { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+    .line-items th {
+      text-align: left; padding: 12px;
+      background: #faf7f2; border-bottom: 2px solid #ede5d8;
+      font-size: 11px; font-weight: 600; color: #7a6f5f;
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .line-items th:last-child,
+    .line-items td:last-child { text-align: right; }
+    .line-items td { padding: 14px 12px; border-bottom: 1px solid #ede5d8; }
+
+    /* Totals */
+    .totals { margin-left: auto; width: 280px; margin-bottom: 28px; }
+    .totals > div {
+      display: flex; justify-content: space-between;
+      padding: 10px 0; font-size: 14px;
+    }
+    .totals .total {
+      border-top: 2px solid #0d5c63; margin-top: 8px; padding-top: 14px;
+      font-size: 20px; font-weight: 700; color: #0d5c63;
+    }
+
+    /* Footer */
+    .inv-footer {
+      padding-top: 28px; border-top: 1px solid #ede5d8;
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    }
+    .inv-footer p { margin: 0; color: #7a6f5f; font-style: italic; }
+
+    .print-btn {
+      padding: 10px 20px; border: none; border-radius: 8px;
+      background: linear-gradient(135deg, #0d5c63 0%, #118891 100%);
+      color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(13, 92, 99, 0.3);
+      font-family: inherit;
+    }
+    .print-btn:hover { filter: brightness(1.08); }
+
+    /* Print rules — hide browser chrome and the button */
+    @media print {
+      body { background: #fff; padding: 0; }
+      .invoice { box-shadow: none; border-radius: 0; padding: 0; max-width: none; }
+      .no-print { display: none !important; }
+      @page { margin: 1.5cm; }
+    }
+  </style>
+</head>
+<body>
+  <div class="invoice">
+    <div class="inv-header">
+      <div class="brand">
+        <div class="logo">🏨</div>
+        <div>
+          <h1>Grand Hotel</h1>
+          <p>123 Main Street · Lagos, Nigeria</p>
+          <p>hello@grandhotel.example · +234 800 000 0000</p>
+        </div>
+      </div>
+      <div class="inv-meta">
+        <div class="inv-number">{{ invoice.invoice_number }}</div>
+        <div class="inv-date">Issued {{ invoice.issued_at_display }}</div>
+        <div class="inv-status {{ invoice.status }}">
+          {{ invoice.status.replace("_", " ") }}
+        </div>
+      </div>
+    </div>
+
+    <div class="parties">
+      <div>
+        <h2>Billed to</h2>
+        <p><strong>{{ invoice.guest.full_name }}</strong></p>
+        <p>{{ invoice.guest.email }}</p>
+        <p>{{ invoice.guest.phone }}</p>
+      </div>
+      <div>
+            <h2>Stay details</h2>
+        <p><strong>Room {{ invoice.room.room_number }}</strong> — {{ invoice.room.room_type }}</p>
+        <p>{{ invoice.check_in_display }} → {{ invoice.check_out_display }}</p>
+        {% set n = invoice.line_items[0].nights %}
+        <p>{{ n }} {{ "night" if n == 1 else "nights" }}</p>
+      </div>
+    </div>
+
+    <table class="line-items">
+      <thead>
+        <tr>
+          <th>Description</th>
+          <th>Rate</th>
+          <th>Nights</th>
+          <th>Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in invoice.line_items %}
+        <tr>
+          <td>{{ item.description }}</td>
+          <td>${{ "%.2f"|format(item.rate) }}</td>
+          <td>{{ item.nights }}</td>
+          <td>${{ "%.2f"|format(item.amount) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="totals">
+      <div><span>Subtotal</span><span>${{ "%.2f"|format(invoice.subtotal) }}</span></div>
+      <div><span>Tax ({{ (invoice.tax_rate * 100)|int }}%)</span><span>${{ "%.2f"|format(invoice.tax) }}</span></div>
+      <div class="total"><span>Total</span><span>${{ "%.2f"|format(invoice.total) }}</span></div>
+    </div>
+
+    <div class="inv-footer">
+      <p>Thank you for staying with us. We hope to see you again soon.</p>
+      <button class="print-btn no-print" onclick="window.print()">Print / Save as PDF</button>
+    </div>
+  </div>
+</body>
+</html>

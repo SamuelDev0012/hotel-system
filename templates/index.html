@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hotel Room Management System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}" />
+</head>
+<body>
+   <div class="login-overlay" id="login-overlay" hidden>
+    <form class="login-card" id="login-form">
+      <div class="login-brand">
+        <div class="sidebar-brand-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 21h18" />
+            <path d="M5 21V7l8-4v18" />
+            <path d="M19 21V11l-6-4" />
+            <path d="M9 9v.01M9 12v.01M9 15v.01M9 18v.01" />
+          </svg>
+        </div>
+        <h2>Sign in</h2>
+        <p>Hotel Management System</p>
+      </div>
+      <div class="field">
+        <label>Username</label>
+        <input name="username" required autocomplete="username" />
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input name="password" type="password" required autocomplete="current-password" />
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center">Sign in</button>
+    </form>
+  </div>
+
+  <header>
+    <h1> Hotel Room Management System</h1>
+  <nav>
+  <button data-tab="dashboard" class="active">Dashboard</button>
+  <button data-tab="room-types">Room Types</button>
+  <button data-tab="rooms">Rooms</button>
+  <button data-tab="availability">Availability</button>
+  <button data-tab="calendar">Calendar</button>
+</nav>
+
+    <div id="header-actions" style="display:flex;align-items:center;gap:12px">
+      <span id="user-chip" style="font-size:13px;color:#718096"></span>
+      <button class="btn btn-sm" id="logout-btn">Logout</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="message" class="message" hidden></div>
+
+  <section id="tab-dashboard" class="tab active">
+    <div class="hero">
+      <div class="hero-text">
+        <h2 id="hero-greeting">Welcome back</h2>
+        <p id="hero-subtitle">Here's what's happening today.</p>
+      </div>
+      <div class="hero-art"></div>
+    </div>
+    <div class="stats-grid" id="stats-grid"></div>
+    <div class="card">
+      <div class="card-header"><h2>Today's activity</h2></div>
+      <div id="today-activity"></div>
+    </div>
+  </section>
+
+  <section id="tab-room-types" class="tab">
+
+      <div class="card">
+        <h2>Add / edit room type</h2>
+        <form id="room-type-form">
+          <label>Name
+            <input name="name" required placeholder="Double" />
+          </label>
+          <label>Description
+            <input name="description" placeholder="Queen bed, work desk" />
+          </label>
+          <label>Base price
+            <input name="base_price" type="number" min="0" step="0.01" value="0" />
+          </label>
+          <label>Capacity
+            <input name="capacity" type="number" min="1" step="1" value="1" />
+          </label>
+          <button type="submit" data-label="Save room type">Save room type</button>
+          <button type="button" class="secondary" data-reset>Cancel</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Room types</h2>
+        <table id="room-types-table">
+          <thead>
+            <tr>
+              <th>Name</th><th>Description</th><th>Base price</th>
+              <th>Capacity</th><th>Rooms</th><th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-rooms" class="tab">
+      <div class="card">
+        <h2>Add / edit room</h2>
+        <form id="room-form">
+          <label>Room number
+            <input name="room_number" required placeholder="101" />
+          </label>
+          <label>Floor
+            <input name="floor" type="number" min="0" step="1" value="1" />
+          </label>
+          <label>Room type
+            <select name="room_type_id" required></select>
+          </label>
+          <label>Status
+            <select name="status">
+              <option value="available">available</option>
+              <option value="occupied">occupied</option>
+              <option value="maintenance">maintenance</option>
+              <option value="cleaning">cleaning</option>
+            </select>
+          </label>
+          <label>Notes
+            <input name="notes" placeholder="Optional" />
+          </label>
+          <button type="submit" data-label="Save room">Save room</button>
+          <button type="button" class="secondary" data-reset>Cancel</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Rooms</h2>
+        <table id="rooms-table">
+          <thead>
+            <tr>
+              <th>Number</th><th>Floor</th><th>Type</th>
+              <th>Price</th><th>Status</th><th>Notes</th><th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-availability" class="tab">
+      <div class="card">
+        <h2>Add / edit availability</h2>
+        <p class="hint">
+          Each record blocks a date range for a room. Records for the same room
+          may not overlap.
+        </p>
+        <form id="availability-form">
+          <label>Room
+            <select name="room_id" required></select>
+          </label>
+          <label>Start date
+            <input name="start_date" type="date" required />
+          </label>
+          <label>End date
+            <input name="end_date" type="date" required />
+          </label>
+          <label>Status
+            <select name="status">
+              <option value="booked">booked</option>
+              <option value="blocked">blocked</option>
+              <option value="maintenance">maintenance</option>
+            </select>
+          </label>
+          <label>Note
+            <input name="note" placeholder="Optional" />
+          </label>
+          <button type="submit" data-label="Save record">Save record</button>
+          <button type="button" class="secondary" id="check-button">Check availability</button>
+          <button type="button" class="secondary" data-reset>Cancel</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Availability records</h2>
+        <table id="availability-table">
+          <thead>
+            <tr>
+              <th>Room</th><th>From</th><th>To</th>
+              <th>Status</th><th>Note</th><th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-calendar" class="tab">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+          <h2 style="margin:0;">Room Availability Calendar (14-Day View)</h2>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button type="button" class="secondary" id="cal-prev">&larr; Prev 7 Days</button>
+            <button type="button" class="secondary" id="cal-today">Today</button>
+            <button type="button" class="secondary" id="cal-next">Next 7 Days &rarr;</button>
+          </div>
+        </div>
+        <p class="hint" id="cal-range-label"></p>
+        <div class="cal-legend">
+          <span class="cal-legend-item"><span class="cal-legend-dot booked"></span>Booked</span>
+          <span class="cal-legend-item"><span class="cal-legend-dot blocked"></span>Blocked</span>
+          <span class="cal-legend-item"><span class="cal-legend-dot cleaning"></span>Cleaning</span>
+          <span class="cal-legend-item"><span class="cal-legend-dot maintenance"></span>Maintenance</span>
+        </div>
+        <div id="calendar-container"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
